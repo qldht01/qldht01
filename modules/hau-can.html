@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tiểu ban Hậu cần | Đoàn TNCS HCM Học viện ANND</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="../assets/css/theme.css">
+</head>
+<body class="bg-[#F3F6FA] text-slate-800">
+
+    <div id="mobile-overlay" onclick="UI.toggleSidebarMobile()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR RIÊNG CỦA TIỂU BAN HẬU CẦN -->
+    <aside id="app-sidebar" class="cand-sidebar fixed top-0 left-0 h-screen z-50 flex flex-col justify-between text-white">
+        <button onclick="UI.toggleSidebarDesktop()" title="Thu gọn / Mở rộng menu"
+                class="hidden lg:flex items-center justify-center w-7 h-7 rounded-full bg-white text-[#123E30] border border-slate-200 shadow-md absolute -right-3.5 top-20 z-50 hover:bg-amber-400 transition">
+            <i id="sidebar-collapse-icon" class="fa-solid fa-chevron-left text-xs"></i>
+        </button>
+
+        <div class="flex flex-col flex-1 overflow-y-auto">
+            <div class="cand-brand-header px-3.5 py-4 text-center">
+                <div id="sidebar-logos" class="brand-logos flex items-center justify-center gap-2.5 mb-2"></div>
+                <div class="brand-subtitle">
+                    <div class="text-[11px] font-black tracking-wide uppercase text-amber-300 leading-tight">ĐOÀN TNCS HỒ CHÍ MINH</div>
+                    <div class="text-[10px] font-bold tracking-wider uppercase text-white/95 mt-0.5">HỌC VIỆN AN NINH NHÂN DÂN</div>
+                </div>
+            </div>
+
+            <!-- Nhãn định danh mảng đang làm việc -->
+            <div class="sidebar-text mx-3 mt-3 p-2.5 rounded-xl bg-amber-400/15 border border-amber-300/35 text-center">
+                <div class="text-[10px] uppercase tracking-widest text-amber-200 font-bold">Không gian chuyên môn</div>
+                <div id="module-badge-title" class="text-xs font-black text-white mt-0.5">TIỂU BAN HẬU CẦN</div>
+            </div>
+
+            <div class="p-3 space-y-1 flex-1">
+                <div class="sidebar-section-label px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-emerald-300/70">
+                    Theo dõi chung
+                </div>
+                <button onclick="ModuleApp.switchTab('dashboard')" data-tab="dashboard" class="nav-item-btn active">
+                    <i class="fa-solid fa-chart-pie w-5 text-center text-amber-300"></i>
+                    <span class="sidebar-text flex-1">Dashboard mảng</span>
+                    <span id="m-notif-dot" class="hidden w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                </button>
+                <button onclick="ModuleApp.switchTab('schedule')" data-tab="schedule" class="nav-item-btn">
+                    <i class="fa-solid fa-calendar-week w-5 text-center text-sky-300"></i>
+                    <span class="sidebar-text">Lịch tuần chung</span>
+                </button>
+
+                <div class="sidebar-section-label px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-widest text-emerald-300/70">
+                    Nghiệp vụ Tiểu ban
+                </div>
+                <button onclick="ModuleApp.switchTab('specialty')" data-tab="specialty" class="nav-item-btn">
+                    <i class="fa-solid fa-boxes-stacked w-5 text-center text-emerald-300"></i>
+                    <span class="sidebar-text">Chức năng chuyên môn</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="p-3 border-t border-white/10 bg-black/15 space-y-2">
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-white/10 border border-white/10">
+                <div id="sidebar-avatar-letter" class="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-indigo-700 flex items-center justify-center font-black text-sm text-white shrink-0">U</div>
+                <div class="user-card-info min-w-0 flex-1">
+                    <div id="sidebar-user-name" class="text-xs font-bold text-white truncate">Cán bộ</div>
+                    <div id="sidebar-user-badge" class="mt-0.5"></div>
+                </div>
+            </div>
+            <button onclick="AuthGuard.logout(true)" class="nav-item-btn !py-2 !bg-rose-500/15 hover:!bg-rose-600/80 !text-rose-100 !justify-center">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span class="sidebar-text font-bold text-xs">Đăng xuất</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN WRAPPER -->
+    <div id="main-wrapper" class="main-wrapper">
+
+        <!-- TOP RED BANNER -->
+        <header class="cand-top-banner sticky top-0 z-30 text-white px-4 lg:px-6 py-3 no-print">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="UI.toggleSidebarMobile()" class="lg:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h1 class="text-xs sm:text-sm lg:text-base font-black uppercase tracking-wider truncate flex items-center gap-2">
+                        <span class="text-amber-300">✦</span>
+                        <span>TIỂU BAN HẬU CẦN</span>
+                        <span class="text-amber-300 hidden sm:inline">✦</span>
+                    </h1>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <div class="hidden md:flex items-center gap-2 bg-black/20 border border-white/15 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                        <i class="fa-regular fa-clock text-amber-300"></i>
+                        <span id="header-clock">00:00:00</span>
+                        <span class="opacity-40">|</span>
+                        <span id="header-date">--/--/----</span>
+                    </div>
+                    <button onclick="ModuleApp.openMyTaskModal()" class="bg-amber-400 hover:bg-amber-300 text-red-950 font-extrabold text-xs px-3.5 py-2 rounded-lg shadow transition">
+                        <i class="fa-solid fa-plus mr-1"></i>Tạo nhiệm vụ
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- THANH QUAY LẠI ADMIN (CHỈ HIỆN KHI ADMIN / BÍ THƯ / PHÓ BÍ THƯ VÀO GIÁM SÁT) -->
+        <div id="supervisor-mode-bar" class="hidden mx-4 lg:mx-6 mt-4 p-3 rounded-2xl bg-[#0A3370] text-white shadow flex flex-wrap items-center justify-between gap-3 no-print">
+            <div class="flex items-center gap-2.5 text-xs">
+                <span class="bg-amber-400 text-slate-950 font-extrabold px-2.5 py-1 rounded-lg uppercase">Chế độ Giám sát</span>
+                <span>Đồng chí đang xem trực tiếp giao diện độc lập của <strong>Tiểu ban Hậu cần</strong> (file: <code>modules/hau-can.html</code>).</span>
+            </div>
+            <a href="../admin.html" class="bg-white hover:bg-amber-300 text-[#0A3370] text-xs font-extrabold px-3.5 py-1.5 rounded-lg transition">
+                <i class="fa-solid fa-arrow-left mr-1.5"></i>Quay lại Trung tâm Admin
+            </a>
+        </div>
+
+        <main class="flex-1 p-4 lg:p-6 space-y-6">
+
+            <!-- ===============================================================
+                 TAB 1: DASHBOARD TIỂU BAN
+                 =============================================================== -->
+            <section id="view-dashboard" class="view-panel active-view space-y-6">
+                <div class="section-hero-blue rounded-2xl p-5 text-white shadow-md flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-widest text-amber-300 mb-1">
+                            <i class="fa-solid fa-boxes-stacked mr-1"></i> Mảng công tác chuyên môn độc lập
+                        </div>
+                        <h2 id="module-hero-title" class="text-lg sm:text-xl font-black uppercase">TIỂU BAN HẬU CẦN</h2>
+                        <p id="module-hero-desc" class="text-xs text-blue-100 mt-1"></p>
+                    </div>
+                    <div class="text-xs bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 backdrop-blur-sm">
+                        <div class="text-blue-200">Phạm vi dữ liệu:</div>
+                        <div class="font-extrabold text-amber-300 mt-0.5"><i class="fa-solid fa-lock mr-1"></i>Chỉ hiển thị đầu việc của Tiểu ban này</div>
+                    </div>
+                </div>
+
+                <!-- 4 KPI Cards của riêng mảng -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="kpi-card p-5 border-t-4 border-t-[#005BAA]">
+                        <div class="text-[11px] font-extrabold uppercase text-slate-500">Tổng nhiệm vụ mảng</div>
+                        <div class="text-3xl font-black text-[#005BAA] mt-2" id="m-kpi-total">0</div>
+                        <div class="text-xs text-slate-500 mt-2">Đầu việc đang theo dõi</div>
+                    </div>
+                    <div class="kpi-card p-5 border-t-4 border-t-emerald-500">
+                        <div class="text-[11px] font-extrabold uppercase text-slate-500">Đã hoàn thành</div>
+                        <div class="text-3xl font-black text-emerald-600 mt-2" id="m-kpi-done">0</div>
+                        <div class="text-xs text-emerald-700 font-semibold mt-2" id="m-kpi-rate">0%</div>
+                    </div>
+                    <div class="kpi-card p-5 border-t-4 border-t-amber-500">
+                        <div class="text-[11px] font-extrabold uppercase text-slate-500">Đang làm / Chờ duyệt</div>
+                        <div class="text-3xl font-black text-amber-600 mt-2" id="m-kpi-active">0</div>
+                        <div class="text-xs text-amber-700 font-medium mt-2">Cập nhật tiến độ & nộp minh chứng</div>
+                    </div>
+                    <div class="kpi-card p-5 border-t-4 border-t-rose-600">
+                        <div class="text-[11px] font-extrabold uppercase text-rose-600">Quá hạn cần xử lý</div>
+                        <div class="text-3xl font-black text-rose-600 mt-2" id="m-kpi-overdue">0</div>
+                        <div class="text-xs text-rose-600 font-bold mt-2">Ưu tiên giải trình & hoàn thiện</div>
+                    </div>
+                </div>
+
+                <!-- Bảng nhiệm vụ mảng + Cột phải biểu đồ & chỉ đạo -->
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+                    <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                            <h3 class="text-sm font-extrabold uppercase text-slate-800">
+                                <i class="fa-solid fa-list-check text-[#005BAA] mr-1.5"></i>Danh sách nhiệm vụ Tiểu ban Hậu cần
+                            </h3>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select id="m-filter-status" onchange="ModuleApp.renderDashboard()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+                                    <option value="ALL">Tất cả trạng thái</option>
+                                    <option value="Đang thực hiện">Đang thực hiện</option>
+                                    <option value="Chờ duyệt">Chờ phê duyệt</option>
+                                    <option value="Quá hạn">Quá hạn</option>
+                                    <option value="Hoàn thành">Đã hoàn thành</option>
+                                </select>
+                                <input id="m-filter-search" oninput="ModuleApp.renderDashboard()" type="text" placeholder="Tìm nhiệm vụ..." class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-[#005BAA]">
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-slate-100 text-[11px] font-extrabold uppercase text-slate-600 border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-4 py-3 text-center w-10">STT</th>
+                                        <th class="px-4 py-3">Nhiệm vụ & Bút phê Lãnh đạo</th>
+                                        <th class="px-4 py-3 text-center">Hạn xử lý</th>
+                                        <th class="px-4 py-3 text-center">Tiến độ</th>
+                                        <th class="px-4 py-3 text-center">Trạng thái</th>
+                                        <th class="px-4 py-3 text-center">Báo cáo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="m-tasks-tbody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="xl:col-span-4 space-y-5">
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                            <h3 class="text-sm font-extrabold uppercase text-slate-800 mb-3">
+                                <i class="fa-solid fa-chart-pie text-[#005BAA] mr-1.5"></i>Biểu đồ tiến độ mảng
+                            </h3>
+                            <div class="h-52">
+                                <canvas id="module-status-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                                <h3 class="text-sm font-extrabold uppercase text-slate-800">
+                                    <i class="fa-solid fa-bell text-rose-600 mr-1.5"></i>Chỉ đạo & Đôn đốc mới
+                                </h3>
+                                <button onclick="ModuleApp.markAllRead()" class="text-[11px] font-bold text-[#005BAA] hover:underline">Đã đọc</button>
+                            </div>
+                            <div id="m-directives-feed" class="space-y-2.5 max-h-64 overflow-y-auto"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 TAB 2: LỊCH TUẦN CHUNG (XEM TOÀN ĐOÀN & LÃNH ĐẠO CHỈ ĐỌC + ĐĂNG KÝ LỊCH MẢNG)
+                 =============================================================== -->
+            <section id="view-schedule" class="view-panel hidden space-y-5">
+                <div class="section-hero-blue rounded-2xl p-5 text-white shadow-md flex flex-wrap items-center justify-between gap-4 no-print">
+                    <div>
+                        <h2 class="text-lg font-black uppercase flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-week text-amber-300"></i>
+                            Lịch tuần chung
+                        </h2>
+                        <p class="text-xs text-blue-100 mt-1">Xem toàn bộ Lịch trình để chủ động phối hợp tổ chức hoạt động.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="window.print()" class="bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-print mr-1.5"></i>In Lịch
+                        </button>
+                        <button onclick="ModuleApp.openMyScheduleModal()" class="bg-amber-400 hover:bg-amber-300 text-red-950 text-xs font-extrabold px-4 py-2 rounded-xl shadow transition">
+                            <i class="fa-solid fa-calendar-plus mr-1.5"></i>Đăng ký lịch
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 no-print">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <button onclick="ModuleApp.changeWeek(-1)" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-bold"><i class="fa-solid fa-chevron-left mr-1"></i>Tuần trước</button>
+                            <button onclick="ModuleApp.changeWeek(0)" class="px-3 py-1.5 rounded-lg bg-blue-50 text-[#005BAA] border border-blue-200 text-xs font-extrabold">Tuần này</button>
+                            <button onclick="ModuleApp.changeWeek(1)" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-bold">Tuần sau<i class="fa-solid fa-chevron-right ml-1"></i></button>
+                        </div>
+                        <div id="m-schedule-week-label" class="text-sm font-extrabold text-[#005BAA]"></div>
+                    </div>
+                    <div id="m-schedule-pills" class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse schedule-grid">
+                            <thead>
+                                <tr class="text-xs uppercase tracking-wider">
+                                    <th class="p-3 text-left border border-blue-900/30 w-32">Thứ / Ngày</th>
+                                    <th class="p-3 text-left border border-blue-900/30">Buổi Sáng</th>
+                                    <th class="p-3 text-left border border-blue-900/30">Buổi Chiều</th>
+                                    <th class="p-3 text-left border border-blue-900/30">Buổi Tối</th>
+                                </tr>
+                            </thead>
+                            <tbody id="m-schedule-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 TAB 3: KHU VỰC PHÁT TRIỂN CHỨC NĂNG CHUYÊN MÔN RIÊNG CỦA MẢNG
+                 (Đồng chí sẽ bổ sung code nghiệp vụ chi tiết của Tiểu ban Hậu cần tại đây)
+                 =============================================================== -->
+            <section id="view-specialty" class="view-panel hidden space-y-5">
+                <div class="section-hero-blue rounded-2xl p-5 text-white shadow-md">
+                    <div class="text-[11px] font-bold uppercase tracking-widest text-amber-300">Khung mở rộng chuyên môn</div>
+                    <h2 class="text-lg font-black uppercase mt-1">Nghiệp vụ chuyên sâu - Tiểu ban Hậu cần</h2>
+                    <p class="text-xs text-blue-100 mt-1">Khu vực được tách riêng trong file <code>modules/hau-can.html</code> để đồng chí dễ dàng phát triển, nâng cấp từng tính năng mà không ảnh hưởng tới hệ thống Admin hay các Tiểu ban khác.</p>
+                </div>
+
+                <!-- Danh mục các phân hệ dự kiến phát triển -->
+                <div id="specialty-modules-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+
+                <!-- KHU VỰC PHÁT TRIỂN CHỨC NĂNG CHUYÊN MÔN (BẮT ĐẦU CODE THÊM TỪ ĐÂY) -->
+                <div class="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-8 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-blue-50 text-[#005BAA] flex items-center justify-center text-2xl mx-auto mb-3">
+                        <i class="fa-solid fa-cubes"></i>
+                    </div>
+                    <h3 class="font-extrabold text-slate-800 text-base">Không gian sẵn sàng tích hợp nghiệp vụ Hậu cần</h3>
+                    <p class="text-xs text-slate-500 max-w-xl mx-auto mt-1.5 leading-relaxed">
+                        Sau khi hoàn thiện nghiệm thu phần Trung tâm điều hành Admin, các chức năng tác nghiệp chi tiết của Tiểu ban Hậu cần sẽ được gắn trực tiếp vào vùng mã nguồn này trong file <code>modules/hau-can.html</code>.
+                    </p>
+                </div>
+                <!-- KẾT THÚC KHU VỰC PHÁT TRIỂN CHỨC NĂNG CHUYÊN MÔN -->
+            </section>
+
+        </main>
+
+        <div id="app-footer"></div>
+    </div>
+
+    <!-- Modal Cập nhật tiến độ & Gửi duyệt hoàn thành -->
+    <div id="modal-report" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-[60] hidden flex items-center justify-center p-4">
+        <div class="modal-box bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200">
+            <div class="bg-gradient-to-r from-[#0A3370] to-[#005BAA] px-5 py-4 text-white flex justify-between items-center">
+                <h3 class="font-extrabold text-sm uppercase"><i class="fa-solid fa-pen-to-square mr-2 text-amber-300"></i>Cập nhật tiến độ & Nộp minh chứng</h3>
+                <button onclick="ModuleApp.closeReportModal()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="ModuleApp.handleSaveReport(event)" class="p-5 space-y-4">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="text-[11px] font-bold text-slate-400 uppercase">Nhiệm vụ đang cập nhật</div>
+                    <div id="rep-task-title" class="text-sm font-extrabold text-slate-800 mt-0.5"></div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                        <span>Tỷ lệ hoàn thành hiện tại</span>
+                        <span id="rep-progress-val" class="text-[#005BAA] font-black">0%</span>
+                    </div>
+                    <input id="rep-progress" type="range" min="0" max="100" step="5" oninput="document.getElementById('rep-progress-val').textContent=this.value+'%'" class="w-full accent-[#005BAA]">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Báo cáo kết quả thực hiện / Giải trình</label>
+                    <textarea id="rep-note" rows="3" placeholder="Mô tả tiến độ đã làm được, khó khăn vướng mắc (nếu có)..." class="w-full border border-slate-300 rounded-xl p-2.5 text-xs outline-none focus:ring-2 focus:ring-[#005BAA]"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Liên kết tài liệu / Minh chứng (Google Drive / Nội bộ)</label>
+                    <input id="rep-link" type="url" placeholder="https://..." class="w-full border border-slate-300 rounded-xl p-2.5 text-xs outline-none focus:ring-2 focus:ring-[#005BAA]">
+                </div>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-violet-50 border border-violet-200 cursor-pointer">
+                    <input id="rep-submit-approve" type="checkbox" class="w-4 h-4 accent-violet-700">
+                    <span class="text-xs font-bold text-violet-900">Đề nghị Lãnh đạo / Admin phê duyệt hoàn thành (100%)</span>
+                </label>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="ModuleApp.closeReportModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-xs font-bold">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#005BAA] hover:bg-[#0A3D7A] text-white text-xs font-extrabold shadow">Lưu cập nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Thêm nhiệm vụ nội bộ mảng -->
+    <div id="modal-my-task" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-[60] hidden flex items-center justify-center p-4">
+        <div class="modal-box bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200">
+            <div class="bg-gradient-to-r from-[#123E30] to-[#1B5441] px-5 py-4 text-white flex justify-between items-center">
+                <h3 class="font-extrabold text-sm uppercase"><i class="fa-solid fa-plus-circle mr-2 text-amber-300"></i>Thêm đầu việc Tiểu ban Hậu cần</h3>
+                <button onclick="ModuleApp.closeMyTaskModal()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-my-task" onsubmit="ModuleApp.handleCreateMyTask(event)" class="p-5 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tên nhiệm vụ <span class="text-rose-500">*</span></label>
+                    <input id="my-task-title" type="text" required class="w-full border border-slate-300 rounded-xl p-2.5 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nội dung chi tiết</label>
+                    <textarea id="my-task-desc" rows="2" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Hạn hoàn thành <span class="text-rose-500">*</span></label>
+                        <input id="my-task-deadline" type="date" required class="w-full border border-slate-300 rounded-xl p-2.5 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Mức độ ưu tiên</label>
+                        <select id="my-task-priority" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs">
+                            <option value="Thường">Thường</option>
+                            <option value="Khẩn">Khẩn</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="ModuleApp.closeMyTaskModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-xs font-bold">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#123E30] text-white text-xs font-extrabold shadow">Thêm nhiệm vụ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Đăng ký Lịch tuần của riêng mảng -->
+    <div id="modal-my-schedule" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-[60] hidden flex items-center justify-center p-4">
+        <div class="modal-box bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200">
+            <div class="bg-gradient-to-r from-[#0A3370] to-[#005BAA] px-5 py-4 text-white flex justify-between items-center">
+                <h3 class="font-extrabold text-sm uppercase"><i class="fa-solid fa-calendar-plus mr-2 text-amber-300"></i>Đăng ký lịch Tiểu ban Hậu cần</h3>
+                <button onclick="ModuleApp.closeMyScheduleModal()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-my-schedule" onsubmit="ModuleApp.handleSaveMySchedule(event)" class="p-5 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nội dung hoạt động <span class="text-rose-500">*</span></label>
+                    <input id="msch-title" type="text" required placeholder="Tên chương trình / buổi làm việc..." class="w-full border border-slate-300 rounded-xl p-2.5 text-sm">
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Ngày <span class="text-rose-500">*</span></label>
+                        <input id="msch-date" type="date" required class="w-full border border-slate-300 rounded-xl p-2 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Buổi</label>
+                        <select id="msch-session" class="w-full border border-slate-300 rounded-xl p-2 text-xs">
+                            <option value="Sáng">Sáng</option>
+                            <option value="Chiều">Chiều</option>
+                            <option value="Tối">Tối</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Khung giờ</label>
+                        <input id="msch-time" type="text" required placeholder="14:00 - 16:30" class="w-full border border-slate-300 rounded-xl p-2 text-xs">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Địa điểm <span class="text-rose-500">*</span></label>
+                        <input id="msch-location" type="text" required class="w-full border border-slate-300 rounded-xl p-2.5 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Phụ trách <span class="text-rose-500">*</span></label>
+                        <input id="msch-lead" type="text" required class="w-full border border-slate-300 rounded-xl p-2.5 text-xs">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Ghi chú phối hợp</label>
+                    <input id="msch-note" type="text" placeholder="Đề nghị phối hợp hậu cần / kỹ thuật..." class="w-full border border-slate-300 rounded-xl p-2.5 text-xs">
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="ModuleApp.closeMyScheduleModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-xs font-bold">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#005BAA] text-white text-xs font-extrabold shadow">Đăng ký lên Lịch chung</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../assets/js/data-service.js"></script>
+    <script src="../assets/js/auth-guard.js"></script>
+    <script src="../assets/js/ui-effects.js"></script>
+    <script src="../assets/js/module-app.js"></script>
+    <script>
+        window.addEventListener("DOMContentLoaded", async () => {
+            await DataService.syncFromServer();
+            ModuleApp.init("hau-can");
+        });
+    </script>
+</body>
+</html>

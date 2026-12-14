@@ -1,0 +1,343 @@
+/* ==========================================================================
+   HỆ THỐNG ĐIỀU HÀNH VĂN PHÒNG - ĐOÀN TNCS HỒ CHÍ MINH HỌC VIỆN AN NINH NHÂN DÂN
+   File: assets/css/theme.css
+   Phong cách: Đoàn Thanh niên (Xanh dương) + Công an nhân dân (Xanh rêu, Đỏ cờ, Vàng sao)
+   ========================================================================== */
+
+:root {
+    --cand-red: #9B0E1D;
+    --cand-red-dark: #740814;
+    --cand-red-bright: #C8102E;
+    --cand-green: #123E30;
+    --cand-green-dark: #0C2B21;
+    --cand-green-hover: #1B5441;
+    --cand-gold: #F5B700;
+    --doan-blue: #005BAA;
+    --doan-blue-dark: #0A3D7A;
+    --doan-blue-light: #E8F2FC;
+    --bg-workspace: #F3F6FA;
+    --surface: #FFFFFF;
+    --text-main: #1E293B;
+    --text-muted: #64748B;
+    --sidebar-width: 268px;
+    --sidebar-collapsed-width: 78px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg-workspace);
+    color: var(--text-main);
+    margin: 0;
+    overflow-x: hidden;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #E2E8F0;
+    border-radius: 99px;
+}
+::-webkit-scrollbar-thumb {
+    background: #94A3B8;
+    border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #64748B;
+}
+
+/* Top Banner Gradient (Chuẩn phong cách Ban Thanh niên CAND) */
+.cand-top-banner {
+    background: linear-gradient(90deg, #7B0915 0%, #A91020 35%, #B81223 50%, #A91020 65%, #7B0915 100%);
+    border-bottom: 2px solid rgba(245, 183, 0, 0.55);
+    box-shadow: 0 4px 16px rgba(123, 9, 21, 0.22);
+}
+
+/* Sidebar CAND Green */
+.cand-sidebar {
+    width: var(--sidebar-width);
+    background: linear-gradient(180deg, #164838 0%, #10372A 60%, #0A261D 100%);
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s ease;
+    box-shadow: 4px 0 20px rgba(10, 38, 29, 0.18);
+}
+
+.cand-sidebar.collapsed {
+    width: var(--sidebar-collapsed-width);
+}
+
+.cand-sidebar.collapsed .sidebar-text,
+.cand-sidebar.collapsed .sidebar-section-label,
+.cand-sidebar.collapsed .brand-subtitle,
+.cand-sidebar.collapsed .user-card-info {
+    display: none !important;
+}
+
+.cand-sidebar.collapsed .brand-logos {
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cand-sidebar.collapsed .nav-item-btn {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.cand-brand-header {
+    background: linear-gradient(135deg, #8F0B1A 0%, #B71224 100%);
+    border-bottom: 1.5px solid rgba(245, 183, 0, 0.45);
+}
+
+/* Sidebar Navigation Item */
+.nav-item-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    color: rgba(226, 242, 236, 0.85);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.22s ease;
+    cursor: pointer;
+    border: 1px solid transparent;
+    text-align: left;
+}
+
+.nav-item-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+    transform: translateX(3px);
+}
+
+.nav-item-btn.active {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.08) 100%);
+    color: #FFFFFF;
+    font-weight: 700;
+    border: 1px solid rgba(245, 183, 0, 0.35);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+.nav-item-btn.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 20%;
+    height: 60%;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--cand-gold);
+}
+
+/* Main Content Area Transition */
+.main-wrapper {
+    margin-left: var(--sidebar-width);
+    transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.main-wrapper.sidebar-collapsed {
+    margin-left: var(--sidebar-collapsed-width);
+}
+
+@media (max-width: 1024px) {
+    .cand-sidebar {
+        transform: translateX(-100%);
+        width: var(--sidebar-width) !important;
+    }
+    .cand-sidebar.mobile-open {
+        transform: translateX(0);
+    }
+    .main-wrapper,
+    .main-wrapper.sidebar-collapsed {
+        margin-left: 0 !important;
+    }
+}
+
+/* ==========================================================================
+   HIỆU ỨNG CHUYỂN CẢNH & TƯƠNG TÁC (ANIMATIONS)
+   ========================================================================== */
+@keyframes viewFadeSlide {
+    0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.992);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.view-panel.active-view {
+    animation: viewFadeSlide 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes modalZoomIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.93) translateY(12px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.modal-box {
+    animation: modalZoomIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes toastSlideIn {
+    0% {
+        opacity: 0;
+        transform: translateX(48px) scale(0.95);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+.toast-item {
+    animation: toastSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes pulseUrgent {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
+    50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+}
+
+.pulse-urgent {
+    animation: pulseUrgent 1.8s infinite;
+}
+
+@keyframes floatSlow {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+}
+
+.animate-float-slow {
+    animation: floatSlow 5s ease-in-out infinite;
+}
+
+/* Interactive Cards */
+.kpi-card {
+    background: #FFFFFF;
+    border-radius: 16px;
+    border: 1px solid #E2E8F0;
+    transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.kpi-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.12);
+    border-color: #CBD5E1;
+}
+
+.subcommittee-card {
+    background: #FFFFFF;
+    border-radius: 16px;
+    border: 1px solid #E2E8F0;
+    transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.subcommittee-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px -10px rgba(0, 91, 170, 0.18);
+    border-color: rgba(0, 91, 170, 0.4);
+}
+
+/* Hero Section Banner inside content (Tham khảo Ban Bộ) */
+.section-hero-blue {
+    background: linear-gradient(120deg, #0A3370 0%, #005BAA 55%, #1D72C8 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.section-hero-blue::after {
+    content: "";
+    position: absolute;
+    right: -40px;
+    top: -40px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 70%);
+    pointer-events: none;
+}
+
+/* Footer Thanh niên CAND + Trống đồng chìm */
+.doan-footer {
+    background: linear-gradient(135deg, #0D2D6C 0%, #15459B 55%, #1B5AC7 100%);
+    position: relative;
+    overflow: hidden;
+    border-top: 3px solid var(--cand-gold);
+}
+
+.drum-watermark {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0.5;
+    filter: brightness(0) invert(1);
+    user-select: none;
+}
+
+/* Login Background */
+.login-bg {
+    background: radial-gradient(circle at 20% 20%, #194E96 0%, #0B2552 50%, #091B3A 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.glass-panel {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+/* Weekly Schedule Table */
+.schedule-grid th {
+    background: linear-gradient(180deg, #0F3A7D 0%, #0A2B5E 100%);
+    color: #FFFFFF;
+}
+
+.schedule-event-chip {
+    transition: all 0.2s ease;
+}
+
+.schedule-event-chip:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+}
+
+/* Print Styles for Weekly Schedule */
+@media print {
+    .no-print,
+    .cand-sidebar,
+    .cand-top-banner,
+    .doan-footer,
+    #toast-container {
+        display: none !important;
+    }
+    .main-wrapper {
+        margin-left: 0 !important;
+    }
+    body {
+        background: #FFFFFF !important;
+    }
+    .print-only-header {
+        display: block !important;
+    }
+}
